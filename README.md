@@ -26,77 +26,47 @@ npm install react-native-shine
 
 ### 📦 Install Required Peer Dependencies
 
-This library depends on several native modules that must be installed in your host app.
-
-Install required peer dependencies with:
+Shine runs on [TypeGPU Kit](https://docs.swmansion.com/typegpu-kit/). Install it and the native modules in your app:
 
 ```sh
-yarn add react-native-reanimated react-native-worklets react-native-wgpu typegpu
-# or
-npm install react-native-reanimated react-native-worklets react-native-wgpu typegpu
+npm install @typegpu/kit typegpu @typegpu/noise @typegpu/color react-native-webgpu react-native-reanimated react-native-worklets
 ```
 
-These are not bundled with the library and must match compatible versions used by your app.
-
----
-
-### 🛠️ Optional: Auto-install Peer Dependencies
-
-You can also use our helper script to install all peer deps automatically:
-
-```sh
-yarn run install-peers
-```
-
-Or use `install-peerdeps`:
-
-```sh
-npx install-peerdeps react-native-shine
-```
-
-> Note: `install-peerdeps` reads the `peerDependencies` section of the package and installs them at the root level of your project.
+The component needs no Babel or Metro setup beyond Reanimated's.
 
 ---
 
 ## 📋 Requirements
 
-- React Native ≥ 0.71
-- `react-native-reanimated` ≥ 4.0.0
-- `react-native-webgpu` ≥ 0.2.0
-- `typegpu` ~= 0.7.1
-- WebGPU-compatible device/emulator
+- React Native ≥ 0.88.1 (Expo SDK 58)
+- `react-native-webgpu` ≥ 0.21.1
+- `react-native-reanimated` ≥ 4.7 and `react-native-worklets` ≥ 0.13.1
+- `typegpu` 0.12 and `@typegpu/kit` 0.1
+- A WebGPU-capable device
 
 > [!NOTE]
-> If you’re using Expo, you’ll need to use the bare workflow (custom dev client or prebuild) to support native modules.
+> If you’re using Expo, you’ll need a development build (`npx expo prebuild` or `expo run`), since Shine uses native modules.
 
 ---
 
 ## 🚀 Usage
 
-Basic example:
-
 ```tsx
-import { View } from 'react-native';
 import { Shine } from 'react-native-shine';
 
-export default function Index() {
+export default function Card() {
   return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
-    >
-      <Shine
-        imageURI="https://example.com/card_image.png"
-        width={300}
-        height={400}
-      />
-    </View>
+    <Shine
+      image={require('./card.png')}
+      width={300}
+      height={420}
+      effects={[{ name: 'glare' }, { name: 'holo' }]}
+    />
   );
 }
 ```
+
+In a TypeGPU Kit scene of your own, use the modules from `react-native-shine/kit` and `react-native-shine/effects`: they borrow your root and draw into your render pass.
 
 For more thorough usage examples and docs click [here](https://github.com/software-mansion-labs/react-native-shine/blob/main/USAGE.md)
 
