@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -38,6 +39,10 @@ interface Card {
   highlightColors?: ShineProps['highlightColors'];
 }
 
+type Runtime = NonNullable<ShineProps['runtime']>;
+const runtimes: Runtime[] = ['js', 'worker', 'ui'];
+const lightModes = ['orbit', 'tilt'] as const;
+
 const cards: Card[] = [
   {
     name: 'Watch',
@@ -74,25 +79,55 @@ const cards: Card[] = [
 
 export default function App() {
   const light = useSharedValue({ x: 0, y: 0 });
+  const [runtime, setRuntime] = useState<Runtime>('js');
+  const [mode, setMode] = useState<(typeof lightModes)[number]>('orbit');
+  const lightPosition = mode === 'orbit' ? light : undefined;
   const width = Math.min(useWindowDimensions().width - 64, 320);
 
-  // Circle the light, as a finger or the device's tilt would move it
-  useFrameCallback(({ timeSinceFirstFrame }) => {
+  const orbit = useFrameCallback(({ timeSinceFirstFrame }) => {
     const angle = timeSinceFirstFrame / 600;
     light.value = { x: 0.5 * Math.cos(angle), y: 0.5 * Math.sin(angle) };
   });
+  useEffect(() => orbit.setActive(mode === 'orbit'), [orbit, mode]);
 
   return (
     <GPUDeviceProvider>
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
         <Text style={styles.title}>react-native-shine</Text>
+        <View style={styles.controls}>
+          <View style={styles.switcher}>
+            {runtimes.map((option) => (
+              <Text
+                key={option}
+                onPress={() => setRuntime(option)}
+                style={[styles.option, option === runtime && styles.chosen]}
+              >
+                {option}
+              </Text>
+            ))}
+          </View>
+          <View style={styles.switcher}>
+            {lightModes.map((option) => (
+              <Text
+                key={option}
+                accessibilityRole="button"
+                accessibilityState={{ selected: option === mode }}
+                onPress={() => setMode(option)}
+                style={[styles.option, option === mode && styles.chosen]}
+              >
+                {option}
+              </Text>
+            ))}
+          </View>
+        </View>
         {cards.map((card) => (
           <View key={card.name} style={styles.item}>
             <Shine
               image={card.image}
               width={width}
               height={width / card.aspect}
-              lightPosition={light}
+              lightPosition={lightPosition}
+              runtime={runtime}
               translateViewIn3d
               effects={card.effects}
               highlightColors={card.highlightColors}
@@ -104,7 +139,11 @@ export default function App() {
         ))}
 
         <View style={styles.item}>
-          <ShineGroup lightPosition={light}>
+          <ShineGroup
+            lightPosition={lightPosition}
+            runtime={runtime}
+            translateViewIn3d
+          >
             <View style={[styles.group, { width }]}>
               <Text style={styles.groupTitle}>Any view can shine</Text>
               <Text style={styles.groupText}>
@@ -123,6 +162,16 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#0b1016' },
   content: { alignItems: 'center', gap: 40, paddingVertical: 80 },
   title: { color: 'white', fontSize: 24, fontWeight: '700' },
+  controls: { alignItems: 'center', gap: 8 },
+  switcher: { flexDirection: 'row', gap: 8 },
+  option: {
+    color: '#8a97a8',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 14,
+    overflow: 'hidden',
+  },
+  chosen: { color: '#0b1016', backgroundColor: '#5aa9e6' },
   item: { alignItems: 'center', gap: 12 },
   caption: { color: '#8a97a8', fontSize: 13 },
   group: {

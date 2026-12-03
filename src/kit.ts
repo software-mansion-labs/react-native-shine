@@ -40,20 +40,37 @@ export interface CardOptions {
   /** The format of the target `draw` records into. */
   readonly format: GPUTextureFormat;
   readonly finish: Finish;
-  /** Starting settings. Default `defaults()`. */
-  readonly settings?: SettingsValues;
+  /** Starting settings, merged with `defaults()`. */
+  readonly settings?: Partial<SettingsValues>;
+  /** Defaults to premultiplied source-over. Pass `false` to disable blending. */
+  readonly blend?: GPUBlendState | false;
+  readonly depthStencil?: GPUDepthStencilState;
+  readonly multisample?: GPUMultisampleState;
 }
+
+const sourceOver: GPUBlendComponent = {
+  srcFactor: 'one',
+  dstFactor: 'one-minus-src-alpha',
+  operation: 'add',
+};
 
 /** How far a card leaning `lean` degrees shrinks to stay inside its target, 0 to 1. */
 export const fit = (lean: number, perspective: number) => {
   'use gpu';
-  return 1 / (1 + (2 * std.sin(std.radians(lean))) / perspective);
+  return (
+    1 /
+    (1 + (2 * std.abs(std.sin(std.radians(lean)))) / std.max(perspective, 1e-4))
+  );
 };
 
 /** Draws a card. Write `tilt` each frame, the light from -1 to 1 across and down. */
 export function create(root: TgpuRoot, options: CardOptions) {
-  const { finish } = options;
-  const settings = root.createUniform(Settings, options.settings ?? defaults());
+  const { finish, settings: initial = {} } = options;
+  const { lean, perspective } = defaults();
+  const settings = root.createUniform(Settings, {
+    lean: initial.lean ?? lean,
+    perspective: initial.perspective ?? perspective,
+  });
   const tilt = root.createUniform(d.vec2f);
 
   /** The card's corners, turned by the tilt and seen in perspective. */
@@ -72,7 +89,7 @@ export function create(root: TgpuRoot, options: CardOptions) {
     const y = corner.y * std.cos(turn.y) - near * std.sin(turn.y);
     const z = corner.y * std.sin(turn.y) + near * std.cos(turn.y);
     const x = corner.x * std.cos(turn.x);
-    return { pos: d.vec4f(x, -y, 0, 1 - z / s.perspective), uv };
+    return { pos: d.vec4f(x, -y, 0, 1 - z / std.max(s.perspective, 1e-4)), uv };
   });
 
   const fragment = tgpu.fragmentFn({ in: { uv: d.vec2f }, out: d.vec4f })(({
@@ -82,11 +99,14 @@ export function create(root: TgpuRoot, options: CardOptions) {
     return finish(uv, tilt.$);
   });
 
+  const blend = options.blend ?? { color: sourceOver, alpha: sourceOver };
   const pipeline = root.createRenderPipeline({
     vertex,
     fragment,
-    targets: { format: options.format },
+    targets: { format: options.format, blend: blend || undefined },
     primitive: { topology: 'triangle-strip' },
+    depthStencil: options.depthStencil,
+    multisample: options.multisample,
   });
 
   return {

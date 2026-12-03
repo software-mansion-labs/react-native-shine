@@ -79,10 +79,10 @@ export const Highlight = d.struct({
 });
 
 export const Settings = d.struct({
-  glare: Glare,
-  flare: Flare,
-  holo: Holo,
-  reverseHolo: ReverseHolo,
+  glare: d.align(16, Glare),
+  flare: d.align(16, Flare),
+  holo: d.align(16, Holo),
+  reverseHolo: d.align(16, ReverseHolo),
   highlights: d.arrayOf(Highlight, MAX_HIGHLIGHTS),
   highlightCount: d.u32,
   /** 1: effects only on highlighted colours. 0: effects everywhere but on them. */
@@ -210,7 +210,7 @@ export function create(
   options: EffectsOptions = {}
 ) {
   const { effects = glareOnly, highlightColors = [], inclusive } = options;
-  const settings = root.createReadonly(
+  const settings = root.createUniform(
     Settings,
     settingsOf(effects, highlightColors, inclusive)
   );
@@ -253,19 +253,17 @@ export function create(
    * The image at mip `level`. Past the sharp image it takes a tent of taps a texel apart at that
    * level, so the coarse mip stays smooth instead of blocky when stretched.
    */
-  const blurred = (uv: d.v2f, level: number) => {
+  const blurred = (p: d.Infer<typeof Point>, level: number) => {
     'use gpu';
-    if (level <= 0) {
-      return std.textureSampleLevel(view.$, sampler.$, uv, 0).xyz;
-    }
-    const texel = std.exp2(level) / d.vec2f(std.textureDimensions(view.$));
+    const mip = std.min(level, d.f32(std.textureNumLevels(view.$) - d.u32(1)));
+    if (mip <= 0) return d.vec3f(p.base);
+    const texel = std.exp2(mip) / d.vec2f(std.textureDimensions(view.$));
     let sum = d.vec3f();
     for (const y of tgpu.unroll([-1, 0, 1])) {
       for (const x of tgpu.unroll([-1, 0, 1])) {
-        const at = uv + d.vec2f(x, y) * texel;
+        const at = p.uv + d.vec2f(x, y) * texel;
         const weight = d.f32((2 - Math.abs(x)) * (2 - Math.abs(y)));
-        sum +=
-          std.textureSampleLevel(view.$, sampler.$, at, level).xyz * weight;
+        sum += std.textureSampleLevel(view.$, sampler.$, at, mip).xyz * weight;
       }
     }
     return sum / 16;
@@ -278,7 +276,7 @@ export function create(
     const amount = glow(reach(p));
 
     // Under the glow, colours run toward full brightness before they shift
-    const source = blurred(p.uv, g.blur);
+    const source = blurred(p, g.blur);
     const peak = std.max(std.max(source.x, source.y), source.z);
     const vivid = std.mix(
       source,
@@ -342,20 +340,22 @@ export function create(
       const across = d.vec2f(std.sin(angle), std.cos(angle));
       // `holoMultiplier` bands from corner to corner
       const spacing =
-        (std.abs(across.x) + std.abs(across.y)) / h.holoMultiplier;
+        (std.abs(across.x) + std.abs(across.y)) /
+        std.max(h.holoMultiplier, 1e-5);
       const slide = std.dot(p.light, across) * h.rotationShiftPower * sway;
       const along = std.fract(
         (std.dot(p.uv, across) + slide) / spacing + h.shift + offset
       );
 
       // A band spans `holoSize` after its soft leading edge, and fades out over as long again
-      const ease = h.holoSize * h.holoEaseSize;
-      const outside = std.max(ease - along, along - ease - h.holoSize) / ease;
+      const size = std.max(h.holoSize, 1e-5);
+      const ease = std.max(size * h.holoEaseSize, 1e-5);
+      const outside = std.max(ease - along, along - ease - size) / ease;
       const edge = std.saturate(outside);
       const shows = (1 - h.holoVisibility) * (1 - edge * edge);
 
       // Red through violet across the band, with grain, the other way for bands that slide back
-      const t = (along - ease) / h.holoSize;
+      const t = (along - ease) / size;
       const sweep = (1 - std.cos(Math.PI * t)) / 2;
       randf.seed2(p.uv);
       const grain = (randf.sample() - 0.5) * 0.22;
@@ -383,7 +383,11 @@ export function create(
     const lit = glow(reached) * low * std.pow(reached, 1.5);
     const amount = lit * lit;
     const strength = 1.5 * std.clamp(s.glare.lightIntensity, 1, 100) * amount;
-    return std.mix(color, shifted(p.base, p.base, amount) * strength, amount);
+    return std.mix(
+      color,
+      std.saturate(shifted(p.base, p.base, amount) * strength),
+      std.saturate(amount)
+    );
   };
 
   /** Whether the highlight colours leave `color` without effects. */
@@ -492,8 +496,10 @@ const rgb = ([r, g, b]: Rgb) => d.vec3f(r / 255, g / 255, b / 255);
 const black: Rgb = [0, 0, 0];
 const within: Rgb = [20, 20, 20];
 
+const wrapHue = (degrees: number) => ((degrees % 360) + 360) % 360;
+
 const highlight = (mask: ColorMask): d.Infer<typeof Highlight> => {
-  const byHue = 'hueMin' in mask || 'hueMax' in mask;
+  const byHue = mask.hueMin !== undefined || mask.hueMax !== undefined;
   const {
     hueMin = 0,
     hueMax = 360,
@@ -505,14 +511,15 @@ const highlight = (mask: ColorMask): d.Infer<typeof Highlight> => {
     rgbToleranceRange: { upper = within, lower = within } = {},
   } = mask;
   // Equal ends pick one hue; 0 to 360 is the whole circle
+  const hueStart = wrapHue(hueMin);
   const hueRange =
-    (hueMax - hueMin + 360) % 360 || (hueMin === hueMax ? 0 : 360);
+    wrapHue(wrapHue(hueMax) - hueStart) || (hueMin === hueMax ? 0 : 360);
   return {
     baseColor: rgb(baseColor),
     lower: rgb(lower),
     upper: rgb(upper),
     hsl: Number(byHue),
-    hueStart: hueMin,
+    hueStart,
     hueRange,
     minLimits: d.vec2f(saturationMin, lightnessMin),
     maxLimits: d.vec2f(saturationMax, lightnessMax),
@@ -554,15 +561,15 @@ const hueOf = ([r, g, b]: Rgb) => {
       : max === g
         ? (b - r) / range + 2
         : (r - g) / range + 4;
-  return (sector * 60 + 360) % 360;
+  return wrapHue(sector * 60);
 };
 
 /** A highlight of the hues within `tolerance` degrees of `color`'s. */
 export const createHighlightColor = (color: Rgb, tolerance = 15): ColorMask => {
   const hue = hueOf(color);
   return {
-    hueMin: (hue - tolerance + 360) % 360,
-    hueMax: (hue + tolerance) % 360,
+    hueMin: wrapHue(hue - tolerance),
+    hueMax: wrapHue(hue + tolerance),
   };
 };
 

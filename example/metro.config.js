@@ -1,5 +1,8 @@
 const path = require('path');
 const { getDefaultConfig } = require('@expo/metro-config');
+const {
+  getBundleModeMetroConfig,
+} = require('react-native-worklets/bundleMode');
 const { withMetroConfig } = require('react-native-monorepo-config');
 
 const root = path.resolve(__dirname, '..');
@@ -16,4 +19,4 @@ const config = withMetroConfig(getDefaultConfig(__dirname), {
   conditions: ['react-native-shine-source'],
 });
 
-module.exports = config;
+module.exports = getBundleModeMetroConfig(config);

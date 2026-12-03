@@ -3,9 +3,9 @@
 [![Ad](https://swm-delivery.com/www/images/zone-gh-react-native-shine-2?n=1)](https://swm-delivery.com/www/delivery/ck-slug.php?zoneid=zone-gh-react-native-shine-2&n=1)
 [![Ad](https://swm-delivery.com/www/images/zone-gh-react-native-shine-3?n=1)](https://swm-delivery.com/www/delivery/ck-slug.php?zoneid=zone-gh-react-native-shine-3&n=1)
 
-Fast and efficient way to add interactive GPU-based shader effects to your React Native apps using [TypeGPU](https://github.com/software-mansion/TypeGPU) and [WebGPU](https://github.com/wcandillon/react-native-webgpu).
+Shine adds interactive glare, lens flares and holographic effects to images and views in React Native. It combines the effects in one render pass with [TypeGPU Kit](https://docs.swmansion.com/typegpu-kit/).
 
-`react-native-shine` leverages powerful GPU execution via native bindings, delivering lovely, fancy and **shiny** effects—ideal for UIs or creative interactions.
+TypeGPU eliminates dead code so only the effects you list compile into WGSL. Steady frames allocate no GPU resources.
 
 ![image](./shine_example_watch.gif)
 ![image](./shine_example_tree_small.gif)
@@ -32,7 +32,7 @@ Shine runs on [TypeGPU Kit](https://docs.swmansion.com/typegpu-kit/). Install it
 npm install @typegpu/kit typegpu @typegpu/noise @typegpu/color react-native-webgpu react-native-reanimated react-native-worklets
 ```
 
-The component needs no Babel or Metro setup beyond Reanimated's.
+The default JS runtime needs no Babel or Metro setup beyond Reanimated's.
 
 ---
 
@@ -66,9 +66,9 @@ export default function Card() {
 }
 ```
 
-In a TypeGPU Kit scene of your own, use the modules from `react-native-shine/kit` and `react-native-shine/effects`: they borrow your root and draw into your render pass.
+TypeGPU Kit's `useScene` hosts `Shine` and `ShineGroup` on the JS runtime (`js`), a shared worker (`worker`), or the UI runtime (`ui`). See [Off the JS runtime](./USAGE.md#off-the-js-runtime) for setup.
 
-For more thorough usage examples and docs click [here](https://github.com/software-mansion-labs/react-native-shine/blob/main/USAGE.md)
+For your own Kit scene, compose a finish with `react-native-shine/effects` and draw it with `react-native-shine/kit` into your render pass on React Native or the web. See the [usage guide](./USAGE.md) for examples.
 
 ---
 

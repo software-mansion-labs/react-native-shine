@@ -18,24 +18,33 @@ import { Shine } from 'react-native-shine';
 />;
 ```
 
-| Prop                   | Type                                                                        | Default               |
-| ---------------------- | --------------------------------------------------------------------------- | --------------------- |
-| `image`                | URI string or `require`d asset                                              | required              |
-| `width`, `height`      | `number`, in points                                                         | required              |
-| `effects`              | `Effect[]`, drawn in order                                                  | `[{ name: 'glare' }]` |
-| `highlightColors`      | `ColorMask[]`, at most 8                                                    | none                  |
-| `isHighlightInclusive` | `boolean`: effects only on the highlight colours, or everywhere but on them | `true`                |
-| `mask`                 | URI string or `require`d asset, the image `reverseHolo` reads               | `image`               |
-| `lightPosition`        | `SharedValue<{ x, y }>`, -1 to 1 across and down                            | the device's tilt     |
-| `translateViewIn3d`    | `boolean \| { perspective?, intensity? }`                                   | `false`               |
-| `style`                | style of the canvas                                                         |                       |
-| `containerStyle`       | style of the view around it                                                 |                       |
+| Prop                   | Type                                                                        | Default                     |
+| ---------------------- | --------------------------------------------------------------------------- | --------------------------- |
+| `image`                | URI string or `require`d asset                                              | required                    |
+| `width`, `height`      | `number`, in points                                                         | required                    |
+| `effects`              | `Effect[]`, drawn in order                                                  | `[{ name: 'glare' }]`       |
+| `highlightColors`      | `ColorMask[]`, at most 8                                                    | none                        |
+| `isHighlightInclusive` | `boolean`: effects only on the highlight colours, or everywhere but on them | `true`                      |
+| `mask`                 | URI string or `require`d asset, the image `reverseHolo` reads               | `image`                     |
+| `lightPosition`        | `SharedValue<{ x, y }>`, -1 to 1 across and down                            | the device's tilt           |
+| `translateViewIn3d`    | `boolean \| { perspective?, intensity? }`                                   | `false`                     |
+| `runtime`              | `'js' \| 'worker' \| 'ui'`, needs worklets' Bundle Mode off the JS runtime  | `'js'`                      |
+| `paused`               | `boolean`, pauses rendering                                                 | `false`                     |
+| `onError`              | `(error: Error) => void`, receives image and scene errors                   | throws to an error boundary |
+| `style`                | style of the canvas                                                         |                             |
+| `containerStyle`       | style of the view around it                                                 |                             |
 
 A new `image` or `mask`, a change in which effects draw, or highlight colours added or removed starts it again, since those decide what its shader holds. Other changes, such as effect options and the colours themselves, apply without restarting.
 
 `ShineGroup` takes the same props apart from `image`, `width` and `height`. It renders its children once, captures them and then shines the capture.
 
 Each `Shine` asks for its own GPU device unless a `<GPUDeviceProvider>` from `react-native-webgpu` is above it. Wrap your app in one when several cards are on screen.
+
+### Off the JS runtime
+
+`Shine` and `ShineGroup` default to `runtime="js"`. Set `runtime="worker"` to share one worker across cards, or `runtime="ui"` to draw on the UI runtime.
+
+Follow [TypeGPU Kit's Bundle Mode setup](https://docs.swmansion.com/typegpu-kit/getting-started/#setting-up-a-project). Add `'react-native-shine/lib/module/hosts.js'` alongside `'@typegpu/kit'` in the Worklets Babel plugin's `importForwarding.relativePaths`. Put `import 'react-native-webgpu';` first in your app's entry file.
 
 ### Effects
 
@@ -104,9 +113,10 @@ export async function createScene(
 ```
 
 - The card's `tilt` holds the light, -1 to 1 across and down. Write it each frame.
+- `card.create` defaults to premultiplied source-over blending. Override it with `blend` or pass `blend: false` to disable it. It also accepts `depthStencil`, `multisample` and partial `settings`.
 - The card's `settings` hold its lean, and the effects' `settings` their options and highlight colours: write `effects.settingsOf(list, colors)` to change them. Which effects draw, and whether highlight colours apply, is fixed at `create`, so the shader holds only those.
 - `finish(uv, light)` returns sRGB with premultiplied alpha, so a shader of your own can call it too.
-- Create the image and the mask with `color: 'linear'`: the effects work on the sRGB values as stored.
+- Create the image with `color: 'linear'` and the mask with `{ color: 'linear', mips: false }`. The effects work on the sRGB values as stored.
 
 ## From 0.x
 

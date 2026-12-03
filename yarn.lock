@@ -8374,6 +8374,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"metro-runtime@patch:metro-runtime@npm%3A0.87.1#./patches/metro-runtime@0.87.1.patch::locator=react-native-shine%40workspace%3A.":
+  version: 0.87.1
+  resolution: "metro-runtime@patch:metro-runtime@npm%3A0.87.1#./patches/metro-runtime@0.87.1.patch::version=0.87.1&hash=8f19b7&locator=react-native-shine%40workspace%3A."
+  dependencies:
+    "@babel/runtime": "npm:^7.25.0"
+    flow-enums-runtime: "npm:^0.0.6"
+  checksum: 10c0/fab38809f864fd20f9b8b455fffe4d67c8a43793b418ca77b7b80c9049235ee36674388a70bc9fcc965fa944c9c204949fb563257384aca9fa8f20bfca6e9a36
+  languageName: node
+  linkType: hard
+
 "metro-source-map@npm:0.87.1":
   version: 0.87.1
   resolution: "metro-source-map@npm:0.87.1"
@@ -8601,6 +8611,53 @@ __metadata:
   bin:
     metro: src/cli.js
   checksum: 10c0/f4768cecface5e40ee410603d0fcfe444560342b32e94443e89dd9eeb2fd90df6792774a387e698e081d8e78f5aca57752a0b514efe0d862004b8429664c6515
+  languageName: node
+  linkType: hard
+
+"metro@patch:metro@npm%3A0.87.1#./patches/metro@0.87.1.patch::locator=react-native-shine%40workspace%3A.":
+  version: 0.87.1
+  resolution: "metro@patch:metro@npm%3A0.87.1#./patches/metro@0.87.1.patch::version=0.87.1&hash=f4ccda&locator=react-native-shine%40workspace%3A."
+  dependencies:
+    "@babel/code-frame": "npm:^7.29.0"
+    "@babel/core": "npm:^7.25.2"
+    "@babel/generator": "npm:^7.29.1"
+    "@babel/parser": "npm:^7.29.0"
+    "@babel/template": "npm:^7.28.6"
+    "@babel/traverse": "npm:^7.29.0"
+    "@babel/types": "npm:^7.29.0"
+    accepts: "npm:^2.0.0"
+    connect: "npm:^3.6.5"
+    debug: "npm:^4.4.0"
+    error-stack-parser: "npm:^2.0.6"
+    flow-enums-runtime: "npm:^0.0.6"
+    flow-parser: "npm:0.331.0"
+    graceful-fs: "npm:^4.2.4"
+    invariant: "npm:^2.2.4"
+    jest-worker: "npm:^29.7.0"
+    jsc-safe-url: "npm:^0.2.2"
+    lodash.throttle: "npm:^4.1.1"
+    metro-babel-transformer: "npm:0.87.1"
+    metro-cache: "npm:0.87.1"
+    metro-cache-key: "npm:0.87.1"
+    metro-config: "npm:0.87.1"
+    metro-core: "npm:0.87.1"
+    metro-file-map: "npm:0.87.1"
+    metro-resolver: "npm:0.87.1"
+    metro-runtime: "npm:0.87.1"
+    metro-source-map: "npm:0.87.1"
+    metro-symbolicate: "npm:0.87.1"
+    metro-transform-plugins: "npm:0.87.1"
+    metro-transform-worker: "npm:0.87.1"
+    mime-types: "npm:^3.0.1"
+    nullthrows: "npm:^1.1.1"
+    serialize-error: "npm:^2.1.0"
+    source-map: "npm:^0.5.6"
+    throat: "npm:^5.0.0"
+    ws: "npm:^7.5.10"
+    yargs: "npm:^17.6.2"
+  bin:
+    metro: src/cli.js
+  checksum: 10c0/f23e746f14348191748181d1d3ce165f2eaa795401135c39036c5c682c78b4ab87fe8e3d6f478449849ad12bc76c76694104327b12cd46ab10440fa528e68ac9
   languageName: node
   linkType: hard
 
@@ -9806,7 +9863,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-worklets@npm:^0.14.0":
+"react-native-worklets@npm:0.14.0":
   version: 0.14.0
   resolution: "react-native-worklets@npm:0.14.0"
   dependencies:
@@ -9832,6 +9889,35 @@ __metadata:
     react: "*"
     react-native: 0.87 - 0.89
   checksum: 10c0/63cf8252c52b0948c536909aa24626d4526c3df32d4359beca2ed1b35ecf3f786fa98491bf68176210e39ba1007403d639cf3c56ceb56eda52755b51fd589b02
+  languageName: node
+  linkType: hard
+
+"react-native-worklets@patch:react-native-worklets@npm%3A0.14.0#./patches/react-native-worklets@0.14.0.patch::locator=react-native-shine%40workspace%3A.":
+  version: 0.14.0
+  resolution: "react-native-worklets@patch:react-native-worklets@npm%3A0.14.0#./patches/react-native-worklets@0.14.0.patch::version=0.14.0&hash=2eec5b&locator=react-native-shine%40workspace%3A."
+  dependencies:
+    "@babel/generator": "npm:^7.27.1"
+    "@babel/plugin-transform-arrow-functions": "npm:^7.27.1"
+    "@babel/plugin-transform-class-properties": "npm:^7.28.6"
+    "@babel/plugin-transform-classes": "npm:^7.28.6"
+    "@babel/plugin-transform-nullish-coalescing-operator": "npm:^7.28.6"
+    "@babel/plugin-transform-optional-chaining": "npm:^7.28.6"
+    "@babel/plugin-transform-shorthand-properties": "npm:^7.27.1"
+    "@babel/plugin-transform-template-literals": "npm:^7.27.1"
+    "@babel/plugin-transform-unicode-regex": "npm:^7.27.1"
+    "@babel/preset-typescript": "npm:^7.28.5"
+    "@babel/traverse": "npm:^7.27.1"
+    "@babel/types": "npm:^7.27.1"
+    "@jridgewell/remapping": "npm:^2.3.5"
+    convert-source-map: "npm:^2.0.0"
+    semver: "npm:^7.7.4"
+    whatwg-fetch: "npm:^3.6.20"
+  peerDependencies:
+    "@babel/core": "*"
+    "@react-native/metro-config": "*"
+    react: "*"
+    react-native: 0.87 - 0.89
+  checksum: 10c0/bb7702c191c1e9e1050a6f567cd30e39f1469853c72e5aba74f822bc89e846a5932be3a64d80f601966e05d995ae87fbe3e3179ee8f47e2479051e54ce8b2994
   languageName: node
   linkType: hard
 
