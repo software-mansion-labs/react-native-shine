@@ -21,6 +21,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "shine.example"
-    }
+    },
+    "plugins": ["react-native-webgpu"]
   }
 }

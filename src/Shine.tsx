@@ -56,10 +56,20 @@ export interface ShineProps {
 
 /** A file's pixels, decoded on the JS runtime, which alone can decode files. */
 async function decode(source: ImageSource) {
-  const asset =
+  let asset =
     typeof source === 'number'
       ? Asset.fromModule(source)
       : Asset.fromURI(source);
+  // On Android release builds, expo-asset leaves bundled drawables as scheme-less resource names
+  // marked downloaded; re-wrapping forces native extraction to a readable `file://` URI.
+  if (asset.localUri && !asset.localUri.includes(':')) {
+    asset = new Asset({
+      name: asset.name,
+      type: asset.type,
+      hash: asset.hash,
+      uri: asset.uri,
+    });
+  }
   await asset.downloadAsync();
   const file = await fetch(asset.localUri ?? asset.uri);
   if (!file.ok && file.status !== 0)
