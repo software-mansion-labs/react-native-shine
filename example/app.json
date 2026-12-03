@@ -5,12 +5,11 @@
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "newArchEnabled": true,
+    "userInterfaceStyle": "dark",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#0b1016"
     },
     "ios": {
       "supportsTablet": true,
@@ -23,8 +22,6 @@
       },
       "package": "shine.example"
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "plugins": ["react-native-webgpu"]
   }
 }

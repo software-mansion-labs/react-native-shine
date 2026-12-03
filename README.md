@@ -3,9 +3,9 @@
 [![Ad](https://swm-delivery.com/www/images/zone-gh-react-native-shine-2?n=1)](https://swm-delivery.com/www/delivery/ck-slug.php?zoneid=zone-gh-react-native-shine-2&n=1)
 [![Ad](https://swm-delivery.com/www/images/zone-gh-react-native-shine-3?n=1)](https://swm-delivery.com/www/delivery/ck-slug.php?zoneid=zone-gh-react-native-shine-3&n=1)
 
-Fast and efficient way to add interactive GPU-based shader effects to your React Native apps using [TypeGPU](https://github.com/software-mansion/TypeGPU) and [WebGPU](https://github.com/wcandillon/react-native-webgpu).
+Shine adds interactive glare, lens flares and holographic effects to images and views in React Native. It combines the effects in one render pass with [TypeGPU Kit](https://docs.swmansion.com/typegpu-kit/).
 
-`react-native-shine` leverages powerful GPU execution via native bindings, delivering lovely, fancy and **shiny** effects—ideal for UIs or creative interactions.
+TypeGPU eliminates dead code so only the effects you list compile into WGSL. Steady frames allocate no GPU resources.
 
 ![image](./shine_example_watch.gif)
 ![image](./shine_example_tree_small.gif)
@@ -26,79 +26,49 @@ npm install react-native-shine
 
 ### 📦 Install Required Peer Dependencies
 
-This library depends on several native modules that must be installed in your host app.
-
-Install required peer dependencies with:
+Shine runs on [TypeGPU Kit](https://docs.swmansion.com/typegpu-kit/). Install it and the native modules in your app:
 
 ```sh
-yarn add react-native-reanimated react-native-worklets react-native-wgpu typegpu
-# or
-npm install react-native-reanimated react-native-worklets react-native-wgpu typegpu
+npm install @typegpu/kit typegpu @typegpu/noise @typegpu/color react-native-webgpu react-native-reanimated react-native-worklets
 ```
 
-These are not bundled with the library and must match compatible versions used by your app.
-
----
-
-### 🛠️ Optional: Auto-install Peer Dependencies
-
-You can also use our helper script to install all peer deps automatically:
-
-```sh
-yarn run install-peers
-```
-
-Or use `install-peerdeps`:
-
-```sh
-npx install-peerdeps react-native-shine
-```
-
-> Note: `install-peerdeps` reads the `peerDependencies` section of the package and installs them at the root level of your project.
+The default JS runtime needs no Babel or Metro setup beyond Reanimated's.
 
 ---
 
 ## 📋 Requirements
 
-- React Native ≥ 0.71
-- `react-native-reanimated` ≥ 4.0.0
-- `react-native-webgpu` ≥ 0.2.0
-- `typegpu` ~= 0.7.1
-- WebGPU-compatible device/emulator
+- React Native ≥ 0.88.1 (Expo SDK 58)
+- `react-native-webgpu` ≥ 0.21.1
+- `react-native-reanimated` ≥ 4.7 and `react-native-worklets` ≥ 0.13.1
+- `typegpu` 0.12 and `@typegpu/kit` 0.1
+- A WebGPU-capable device
 
 > [!NOTE]
-> If you’re using Expo, you’ll need to use the bare workflow (custom dev client or prebuild) to support native modules.
+> If you’re using Expo, you’ll need a development build (`npx expo prebuild` or `expo run`), since Shine uses native modules.
 
 ---
 
 ## 🚀 Usage
 
-Basic example:
-
 ```tsx
-import { View } from 'react-native';
 import { Shine } from 'react-native-shine';
 
-export default function Index() {
+export default function Card() {
   return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
-    >
-      <Shine
-        imageURI="https://example.com/card_image.png"
-        width={300}
-        height={400}
-      />
-    </View>
+    <Shine
+      image={require('./card.png')}
+      width={300}
+      height={420}
+      effects={[{ name: 'glare' }, { name: 'holo' }]}
+    />
   );
 }
 ```
 
-For more thorough usage examples and docs click [here](https://github.com/software-mansion-labs/react-native-shine/blob/main/USAGE.md)
+TypeGPU Kit's `useScene` hosts `Shine` and `ShineGroup` on the JS runtime (`js`), a shared worker (`worker`), or the UI runtime (`ui`). See [Off the JS runtime](./USAGE.md#off-the-js-runtime) for setup.
+
+For your own Kit scene, compose a finish with `react-native-shine/effects` and draw it with `react-native-shine/kit` into your render pass on React Native or the web. See the [usage guide](./USAGE.md) for examples.
 
 ---
 

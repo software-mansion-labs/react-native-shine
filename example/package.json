@@ -3,31 +3,40 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "start": "expo start",
+    "start": "expo start --dev-client",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "web": "expo start --web",
     "prebuild": "expo prebuild --clean"
   },
   "dependencies": {
-    "@expo/metro-runtime": "~55.0.11",
-    "expo": "~55.0.24",
-    "expo-status-bar": "~55.0.6",
-    "react": "19.2.0",
-    "react-dom": "19.2.0",
-    "react-native": "0.83.6",
-    "react-native-reanimated": "^4.3.1",
-    "react-native-view-shot": "^4.0.3",
-    "react-native-web": "^0.21.0",
-    "react-native-wgpu": "^0.5.11",
-    "react-native-worklets": "^0.8.3",
-    "typegpu": "^0.9.0"
+    "@typegpu/color": "^0.12.2",
+    "@typegpu/kit": "^0.1.1",
+    "@typegpu/noise": "^0.12.1",
+    "expo": "~58.1.0",
+    "expo-asset": "~58.0.21",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-reanimated": "^4.8.0",
+    "react-native-view-shot": "^6.4.0",
+    "react-native-webgpu": "^0.26.0",
+    "react-native-worklets": "^0.14.0",
+    "typegpu": "^0.12.12"
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",
-    "@react-native/metro-config": "^0.83.9",
-    "react-native-builder-bob": "^0.40.13",
-    "react-native-monorepo-config": "^0.1.9"
+    "babel-preset-expo": "~58.0.27",
+    "react-native-builder-bob": "^0.44.1",
+    "react-native-monorepo-config": "^0.4.0",
+    "unplugin-typegpu": "^0.12.9"
   },
-  "private": true
+  "private": true,
+  "expo": {
+    "install": {
+      "exclude": [
+        "react-native-reanimated",
+        "react-native-worklets",
+        "react-native-view-shot"
+      ]
+    }
+  }
 }

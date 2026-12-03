@@ -2,21 +2,34 @@
   "compilerOptions": {
     "rootDir": ".",
     "paths": {
-      "react-native-shine": ["./src/index"]
+      "react-native-shine": [
+        "./src/index"
+      ],
+      "react-native-shine/kit": [
+        "./src/kit"
+      ],
+      "react-native-shine/effects": [
+        "./src/effects"
+      ]
     },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
+    "customConditions": [
+      "react-native-shine-source",
+      "react-native-strict-api"
+    ],
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "jsx": "react-jsx",
-    "lib": ["ESNext", "DOM"],
+    "lib": [
+      "ESNext",
+      "DOM"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "noEmit": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true,
-    "noImplicitUseStrict": false,
-    "noStrictGenericChecks": false,
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -25,6 +38,8 @@
     "strict": true,
     "target": "ESNext",
     "verbatimModuleSyntax": true,
-    "typeRoots": ["./node_modules/@webgpu/types", "./node_modules/@types"]
+    "types": [
+      "@webgpu/types"
+    ]
   }
 }

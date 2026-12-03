@@ -1,154 +1,185 @@
-import { useRef, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { useFrameCallback, useSharedValue } from 'react-native-reanimated';
+import { useEffect, useState } from 'react';
 import {
-  addV2d,
-  angleToV2d,
-  multiplyV2d,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useFrameCallback, useSharedValue } from 'react-native-reanimated';
+import { GPUDeviceProvider } from 'react-native-webgpu';
+import {
+  HSVColorsPreset,
   Shine,
+  type Effect,
   ShineGroup,
-  useOrientation,
-  type V2d,
-  zeroV2d,
+  type ShineProps,
 } from 'react-native-shine';
-import { watch_img } from './img';
-import type { ColorMask } from '../../src/types/types';
-import { HSVColorsPreset } from '../../src/enums/colorPresets';
+
+// The watch's soft glare, and the blues it keeps to
+const glare: Effect = {
+  name: 'glare',
+  options: { glowPower: 1.7, glareIntensity: 0.6, lightIntensity: 0.7 },
+};
+const blues = [
+  HSVColorsPreset.CYAN,
+  HSVColorsPreset.BLUE,
+  HSVColorsPreset.TRUE_BLUE,
+  HSVColorsPreset.ROYAL_BLUE,
+  HSVColorsPreset.INDIGO,
+  { hueMin: 180, hueMax: 290, saturationMin: 0.2, lightnessMin: 0 },
+];
+
+interface Card {
+  name: string;
+  image: number;
+  /** Width over height. */
+  aspect: number;
+  effects: Effect[];
+  highlightColors?: ShineProps['highlightColors'];
+}
+
+type Runtime = NonNullable<ShineProps['runtime']>;
+const runtimes: Runtime[] = ['js', 'worker', 'ui'];
+const lightModes = ['orbit', 'tilt'] as const;
+
+const cards: Card[] = [
+  {
+    name: 'Watch',
+    image: require('../assets/watch.png'),
+    aspect: 1,
+    effects: [glare],
+    highlightColors: blues,
+  },
+  {
+    name: 'Dragon rider',
+    image: require('../assets/dragon_slop.png'),
+    aspect: 742 / 1024,
+    effects: [{ name: 'glare' }, { name: 'holo' }],
+  },
+  {
+    name: 'Singularity',
+    image: require('../assets/singularity_shift.png'),
+    aspect: 864 / 1184,
+    effects: [{ name: 'glare' }, { name: 'doubleHolo' }],
+  },
+  {
+    name: 'Sunlit grove',
+    image: require('../assets/tree.png'),
+    aspect: 896 / 1152,
+    effects: [{ name: 'glare' }, { name: 'reverseHolo' }],
+  },
+  {
+    name: 'Jack of spades',
+    image: require('../assets/card.png'),
+    aspect: 394 / 445,
+    effects: [{ name: 'glare' }, { name: 'glareFlareParabolic' }],
+  },
+];
 
 export default function App() {
-  const orientation = useOrientation();
-  const lightPosition = useSharedValue<V2d>(zeroV2d);
-  const rotation = useRef<number>(0);
-  const nh = 0.4;
-  const nw = nh;
+  const light = useSharedValue({ x: 0, y: 0 });
+  const [runtime, setRuntime] = useState<Runtime>('js');
+  const [mode, setMode] = useState<(typeof lightModes)[number]>('orbit');
+  const lightPosition = mode === 'orbit' ? light : undefined;
+  const width = Math.min(useWindowDimensions().width - 64, 320);
 
-  const [glareOptions /*setGlareOptions*/] = useState({
-    glowPower: 1.7,
-    glareIntensity: 0.6,
-    lightIntensity: 0.7,
-    glareColor: {
-      hueBlendPower: 1.0,
-      hueShiftAngleMin: -30,
-      hueShiftAngleMax: 30,
-    },
+  const orbit = useFrameCallback(({ timeSinceFirstFrame }) => {
+    const angle = timeSinceFirstFrame / 600;
+    light.value = { x: 0.5 * Math.cos(angle), y: 0.5 * Math.sin(angle) };
   });
-
-  //bigger values make the channels less reflective
-  //smaller values make the channels more reflective
-  // const [detectionChannelState /*setDetectionChannelState*/] = useState({
-  //   // redChannel: -0.2, //reflect more on red
-  //   // greenChannel: 0.5, //reflect less on green
-  //   // blueChannel: 1.0,
-  //   redChannel: 1.5, //reflect more on red
-  //   greenChannel: -1.0,
-  //   blueChannel: -0.4,
-  // });
-
-  const [colorMaskOptions /*setColorMaskOptions*/] = useState<ColorMask[]>([
-    // HSVColorsPreset.YELLOW,
-    // HSVColorsPreset.ORANGE,
-    HSVColorsPreset.CYAN,
-    HSVColorsPreset.BLUE,
-    HSVColorsPreset.TRUE_BLUE,
-    HSVColorsPreset.ROYAL_BLUE,
-    HSVColorsPreset.INDIGO,
-    {
-      hueMin: 180,
-      hueMax: 290,
-      saturationMin: 0.2,
-      lightnessMin: 0.0,
-    },
-  ]);
-
-  useFrameCallback(() => {
-    lightPosition.value = addV2d(
-      zeroV2d,
-      multiplyV2d(angleToV2d((rotation.current += 0.025)), 0.5)
-    );
-  });
+  useEffect(() => orbit.setActive(mode === 'orbit'), [orbit, mode]);
 
   return (
-    <View
-      style={[
-        orientation === 'PORTRAIT' ? styles.containerCol : styles.containerRow,
-        styles.containerColor,
-        { backgroundColor: '#0a2e3bff' },
-      ]}
-    >
-      <Shine
-        width={734 * nw}
-        height={1024 * nh}
-        imageURI={watch_img}
-        effects={[
-          { name: 'glare', options: glareOptions },
-          // {
-          //   name: 'glare',
-          //   options: {
-          //     glareIntensity: 0.3,
-          //     lightIntensity: 0.2,
-          //     glareColor: {
-          //       hueBlendPower: 1.0,
-          //     },
-          //   },
-          // },
-          // {
-          //   name: 'glareFlareParabolic',
-          //   options: {
-          //     ringIntensity: 0.1,
-          //     rayCount: 0.0,
-          //     spotIntensity: 0.0,
-          //     falloff: 1.0,
-          //     flareIntensity: 0.3,
-          //     rayIntensity: 1.0,
-          //   },
-          // },
-          // { name: 'doubleHolo' },
-          // { name: 'reverseHolo', options: detectionChannelState },
-        ]}
-        blur={{ passes: 0, radius: 7.0, sigma: 10.0 }}
-        lightPosition={lightPosition}
-        highlightColors={colorMaskOptions}
-        isHighlightInclusive={true}
-        translateViewIn3d
-      />
-      <ShineGroup
-        translateViewIn3d={{}}
-        effects={[{ name: 'glare', options: glareOptions }]}
-        lightPosition={lightPosition}
-      >
-        <View style={{ backgroundColor: 'blue' }}>
-          <View>
-            <Text>some example text inside the inner View</Text>
+    <GPUDeviceProvider>
+      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+        <Text style={styles.title}>react-native-shine</Text>
+        <View style={styles.controls}>
+          <View style={styles.switcher}>
+            {runtimes.map((option) => (
+              <Text
+                key={option}
+                onPress={() => setRuntime(option)}
+                style={[styles.option, option === runtime && styles.chosen]}
+              >
+                {option}
+              </Text>
+            ))}
           </View>
-          <Text>some example text outside the inner View</Text>
+          <View style={styles.switcher}>
+            {lightModes.map((option) => (
+              <Text
+                key={option}
+                accessibilityRole="button"
+                accessibilityState={{ selected: option === mode }}
+                onPress={() => setMode(option)}
+                style={[styles.option, option === mode && styles.chosen]}
+              >
+                {option}
+              </Text>
+            ))}
+          </View>
         </View>
-      </ShineGroup>
-    </View>
+        {cards.map((card) => (
+          <View key={card.name} style={styles.item}>
+            <Shine
+              image={card.image}
+              width={width}
+              height={width / card.aspect}
+              lightPosition={lightPosition}
+              runtime={runtime}
+              translateViewIn3d
+              effects={card.effects}
+              highlightColors={card.highlightColors}
+            />
+            <Text style={styles.caption}>
+              {card.name} · {card.effects.map((e) => e.name).join(' + ')}
+            </Text>
+          </View>
+        ))}
+
+        <View style={styles.item}>
+          <ShineGroup
+            lightPosition={lightPosition}
+            runtime={runtime}
+            translateViewIn3d
+          >
+            <View style={[styles.group, { width }]}>
+              <Text style={styles.groupTitle}>Any view can shine</Text>
+              <Text style={styles.groupText}>
+                ShineGroup captures its children once, then shines them.
+              </Text>
+            </View>
+          </ShineGroup>
+          <Text style={styles.caption}>ShineGroup</Text>
+        </View>
+      </ScrollView>
+    </GPUDeviceProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  containerCol: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
+  screen: { flex: 1, backgroundColor: '#0b1016' },
+  content: { alignItems: 'center', gap: 40, paddingVertical: 80 },
+  title: { color: 'white', fontSize: 24, fontWeight: '700' },
+  controls: { alignItems: 'center', gap: 8 },
+  switcher: { flexDirection: 'row', gap: 8 },
+  option: {
+    color: '#8a97a8',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 14,
+    overflow: 'hidden',
   },
-  containerRow: {
-    flex: 1,
-    flexDirection: 'row',
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
+  chosen: { color: '#0b1016', backgroundColor: '#5aa9e6' },
+  item: { alignItems: 'center', gap: 12 },
+  caption: { color: '#8a97a8', fontSize: 13 },
+  group: {
+    padding: 24,
+    gap: 8,
+    borderRadius: 16,
+    backgroundColor: '#5aa9e6',
   },
-  containerColor: {
-    // backgroundColor: '#ae78aeff',
-    // backgroundColor: '#2c2c2c',
-  },
-  text: {
-    color: '#FFFFFF',
-    fontSize: 30,
-  },
+  groupTitle: { color: '#0b1016', fontSize: 20, fontWeight: '700' },
+  groupText: { color: '#0b1016' },
 });

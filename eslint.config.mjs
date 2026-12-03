@@ -1,29 +1,17 @@
 import { fixupConfigRules } from '@eslint/compat';
-import { FlatCompat } from '@eslint/eslintrc';
-import js from '@eslint/js';
-import prettier from 'eslint-plugin-prettier';
+import reactNative from '@react-native/eslint-config/flat';
+import prettier from 'eslint-plugin-prettier/recommended';
 import { defineConfig } from 'eslint/config';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all,
-});
 
 export default defineConfig([
+  // React Native's Flow plugin predates ESLint 9's rule API
+  fixupConfigRules(reactNative),
+  prettier,
   {
-    extends: fixupConfigRules(compat.extends('@react-native', 'prettier')),
-    plugins: { prettier },
     rules: {
-      'react/react-in-jsx-scope': 'off',
-      'prettier/prettier': 'error',
+      // Shaders index vertices and texels with bit operations
+      'no-bitwise': 'off',
     },
   },
-  {
-    ignores: ['node_modules/', 'lib/'],
-  },
+  { ignores: ['node_modules/', 'lib/', 'example/dist/'] },
 ]);
