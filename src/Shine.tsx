@@ -54,26 +54,45 @@ export interface ShineProps {
   containerStyle?: StyleProp<ViewStyle>;
 }
 
-/** A file's pixels, decoded on the JS runtime, which alone can decode files. */
-async function decode(source: ImageSource) {
-  let asset =
-    typeof source === 'number'
-      ? Asset.fromModule(source)
-      : Asset.fromURI(source);
+/** In-flight Android release drawable extractions, keyed by AssetModule's cache identity. */
+const pendingExtractions = new Map<string, Promise<string>>();
+
+async function resolveUri(source: ImageSource): Promise<string> {
+  if (typeof source === 'string') {
+    return source.startsWith('/') ? `file://${source}` : source;
+  }
+  const asset = Asset.fromModule(source);
   // On Android release builds, expo-asset leaves bundled drawables as scheme-less resource names
-  // marked downloaded; re-wrapping forces native extraction to a readable `file://` URI.
+  // marked downloaded for <Image>; re-wrapping forces native extraction to a readable `file://`
+  // URI, coalesced while in flight because AssetModule writes directly to the cache path.
   if (asset.localUri && !asset.localUri.includes(':')) {
-    asset = new Asset({
-      name: asset.name,
-      type: asset.type,
-      hash: asset.hash,
-      uri: asset.uri,
-    });
+    const key = `${asset.hash ?? asset.uri}\0${asset.type}`;
+    let pending = pendingExtractions.get(key);
+    if (!pending) {
+      const fresh = new Asset({
+        name: asset.name,
+        type: asset.type,
+        hash: asset.hash,
+        uri: asset.uri,
+      });
+      pending = fresh
+        .downloadAsync()
+        .then(() => fresh.localUri ?? fresh.uri)
+        .finally(() => {
+          pendingExtractions.delete(key);
+        });
+      pendingExtractions.set(key, pending);
+    }
+    return pending;
   }
   await asset.downloadAsync();
-  const file = await fetch(asset.localUri ?? asset.uri);
-  if (!file.ok && file.status !== 0)
-    throw new Error(`Failed to load image (${file.status})`);
+  return asset.localUri ?? asset.uri;
+}
+
+/** A file's pixels, decoded on the JS runtime, which alone can decode files. */
+async function decode(source: ImageSource) {
+  const file = await fetch(await resolveUri(source));
+  if (!file.ok) throw new Error(`Failed to load image (${file.status})`);
   const bytes = new Uint8Array(await file.arrayBuffer());
   const mimeType = file.headers.get('content-type') ?? 'image/png';
   return images.decode({ bytes, mimeType });
