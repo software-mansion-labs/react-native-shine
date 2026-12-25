@@ -34,7 +34,7 @@ export const holo = tgpu.fn(
   const holoSize = holoBindGroupLayout.$.holoOptions.holoSize;
   const holoMultiplier = holoBindGroupLayout.$.holoOptions.holoMultiplier;
 
-  //todo: need to redo logic of this, it should base on the calcualted diff size not add additional width
+  //todo: need to redo logic of this, it should be based on the calculated diff size not add additional width
   const holoEaseSize = holoBindGroupLayout.$.holoOptions.holoEaseSize;
   const holoVisibility = holoBindGroupLayout.$.holoOptions.holoVisibility;
   const holoSaturation = holoBindGroupLayout.$.holoOptions.holoSaturation;
@@ -59,7 +59,7 @@ export const holo = tgpu.fn(
     std.mul(rot.y, yMultiplier)
   );
   const shiftMultiplied = std.mul(rotationShift, rotationShiftPower);
-  const offset = shiftMultiplied + shift; //why is shitft here?
+  const offset = shiftMultiplied + shift; //why is shift here?
 
   const xOffseted = (x + offset) % intervalSize;
   const diffractionSizeCalculated = std.mul(holoSize, intervalSize);
